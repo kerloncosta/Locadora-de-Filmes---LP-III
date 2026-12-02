@@ -2,12 +2,14 @@ package ifrs.ibiruba.service;
 
 import ifrs.ibiruba.model.Cliente;
 import ifrs.ibiruba.repository.ClienteRepository;
+import ifrs.ibiruba.repository.LocacaoRepository;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class ClienteService {
 
     private final ClienteRepository repository = new ClienteRepository();
+    private final LocacaoRepository locacaoRepository = new LocacaoRepository();
 
     public void salvar(Cliente cliente) {
         if (cliente.getNome() == null || cliente.getNome().trim().isEmpty()) {
@@ -48,6 +50,9 @@ public class ClienteService {
     public void excluir(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Selecione um cliente válido para excluir.");
+        }
+        if (locacaoRepository.existeLocacaoCliente(id)) {
+            throw new IllegalStateException("Não é possível excluir este cliente pois ele possui locações registradas.");
         }
         repository.excluir(id);
     }

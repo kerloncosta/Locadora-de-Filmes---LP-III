@@ -2,12 +2,14 @@ package ifrs.ibiruba.service;
 
 import ifrs.ibiruba.model.Filme;
 import ifrs.ibiruba.repository.FilmeRepository;
+import ifrs.ibiruba.repository.LocacaoRepository;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class FilmeService {
 
     private final FilmeRepository repository = new FilmeRepository();
+    private final LocacaoRepository locacaoRepository = new LocacaoRepository();
 
     public void salvar(Filme filme) {
         if (filme.getTitulo() == null || filme.getTitulo().trim().isEmpty()) {
@@ -31,6 +33,9 @@ public class FilmeService {
     public void excluir(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("Selecione um filme válido para excluir.");
+        }
+        if (locacaoRepository.existeLocacaoFilme(id)) {
+            throw new IllegalStateException("Não é possível excluir este filme pois existem locações registradas para ele.");
         }
         repository.excluir(id);
     }

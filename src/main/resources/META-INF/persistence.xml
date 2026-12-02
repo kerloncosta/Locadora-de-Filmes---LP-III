@@ -14,7 +14,7 @@
         <properties>
             <!-- Driver e arquivo do SQLite -->
             <property name="jakarta.persistence.jdbc.driver" value="org.sqlite.JDBC"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:sqlite:locadora.db"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:sqlite:locadora.db?foreign_keys=true"/>
 
             <!-- Dialeto comunitário do Hibernate para SQLite -->
             <property name="hibernate.dialect" value="org.hibernate.community.dialect.SQLiteDialect"/>
