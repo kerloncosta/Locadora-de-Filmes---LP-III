@@ -21,8 +21,11 @@ public class LocacaoController {
 
     @FXML private ComboBox<Cliente> cbCliente;
     @FXML private ComboBox<Filme> cbFilme;
+    @FXML private Button btnAdicionarFilme;
     @FXML private DatePicker dpRetirada;
     @FXML private DatePicker dpDevolucaoPrevista;
+    @FXML private ListView<Filme> lvFilmesSelecionados;
+    @FXML private Button btnRemoverFilme;
     @FXML private Label lblValorPrevisto;
     @FXML private Button btnRegistrarLocacao;
 
@@ -46,6 +49,7 @@ public class LocacaoController {
     private final LocacaoService locacaoService = new LocacaoService();
 
     private final ObservableList<Locacao> listaLocacoes = FXCollections.observableArrayList();
+    private final ObservableList<Filme> filmesSelecionados = FXCollections.observableArrayList();
     private final DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @FXML
@@ -59,6 +63,11 @@ public class LocacaoController {
 
         configurarColunas();
         tabelaLocacoes.setItems(listaLocacoes);
+        lvFilmesSelecionados.setItems(filmesSelecionados);
+
+        btnRemoverFilme.disableProperty().bind(
+                lvFilmesSelecionados.getSelectionModel().selectedItemProperty().isNull()
+        );
 
         btnRegistrarDevolucao.setDisable(true);
         tabelaLocacoes.getSelectionModel().selectedItemProperty().addListener((obs, antigo, novo) -> {
@@ -68,8 +77,7 @@ public class LocacaoController {
 
         cbFiltroStatus.valueProperty().addListener((obs, antigo, novoStatus) -> carregarTabela());
 
-        // Recalcula o valor previsto sempre que o filme ou as datas mudarem
-        cbFilme.valueProperty().addListener((obs, a, b) -> recalcularValorPrevisto());
+        // Recalcula o valor previsto sempre que as datas mudarem
         dpRetirada.valueProperty().addListener((obs, a, b) -> recalcularValorPrevisto());
         dpDevolucaoPrevista.valueProperty().addListener((obs, a, b) -> recalcularValorPrevisto());
 
@@ -118,22 +126,55 @@ public class LocacaoController {
     }
 
     @FXML
+    private void onAdicionarFilme() {
+        Filme selecionado = cbFilme.getValue();
+        if (selecionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Aviso", "Selecione um filme para adicionar.");
+            return;
+        }
+
+        long jaAdicionados = filmesSelecionados.stream()
+                .filter(f -> f.getId().equals(selecionado.getId()))
+                .count();
+
+        if (jaAdicionados >= selecionado.getQuantidadeDisponivel()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Estoque insuficiente",
+                    "Todas as cópias disponíveis de \"" + selecionado.getTitulo() + "\" já foram adicionadas.");
+            return;
+        }
+
+        filmesSelecionados.add(selecionado);
+        cbFilme.getSelectionModel().clearSelection();
+        recalcularValorPrevisto();
+    }
+
+    @FXML
+    private void onRemoverFilme() {
+        Filme selecionado = lvFilmesSelecionados.getSelectionModel().getSelectedItem();
+        if (selecionado != null) {
+            filmesSelecionados.remove(selecionado);
+            recalcularValorPrevisto();
+        }
+    }
+
+    @FXML
     private void onRegistrarLocacao() {
         try {
-            locacaoService.registrarLocacao(
+            locacaoService.registrarLocacoes(
                     cbCliente.getValue(),
-                    cbFilme.getValue(),
+                    filmesSelecionados,
                     dpRetirada.getValue(),
                     dpDevolucaoPrevista.getValue()
             );
 
             cbCliente.getSelectionModel().clearSelection();
             cbFilme.getSelectionModel().clearSelection();
+            filmesSelecionados.clear();
             dpRetirada.setValue(LocalDate.now());
             dpDevolucaoPrevista.setValue(LocalDate.now().plusDays(3));
 
             atualizarDados();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Locação registrada e estoque atualizado.");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Locação(ões) registrada(s) e estoque atualizado.");
         } catch (IllegalArgumentException | IllegalStateException e) {
             mostrarAlerta(Alert.AlertType.WARNING, "Validação", e.getMessage());
         } catch (Exception e) {
@@ -181,13 +222,13 @@ public class LocacaoController {
 
     private void recalcularValorPrevisto() {
         try {
-            double valor = locacaoService.calcularValorPrevisto(
-                    cbFilme.getValue(),
+            double valor = locacaoService.calcularValorPrevistoLista(
+                    filmesSelecionados,
                     dpRetirada.getValue(),
                     dpDevolucaoPrevista.getValue()
             );
             lblValorPrevisto.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-            lblValorPrevisto.setText(String.format("Valor Previsto: R$ %.2f", valor));
+            lblValorPrevisto.setText(String.format("Valor Previsto Total: R$ %.2f", valor));
         } catch (IllegalArgumentException e) {
             lblValorPrevisto.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #dc2626;");
             lblValorPrevisto.setText(e.getMessage());

@@ -85,6 +85,10 @@ public class FilmeController {
         carregarTabela();
     }
 
+    public void atualizarDados() {
+        carregarTabela();
+    }
+
     @FXML
     private void onSalvar() {
         try {

@@ -74,13 +74,13 @@ public class LocacaoRepository {
             Locacao locacaoGerenciada = em.find(Locacao.class, locacao.getId());
             Filme filmeGerenciado = em.find(Filme.class, locacao.getFilme().getId());
 
-            if (locacaoGerenciada == null || "FINALIZADA".equals(locacaoGerenciada.getStatus())) {
+            if (locacaoGerenciada == null || "Finalizada".equals(locacaoGerenciada.getStatus())) {
                 throw new IllegalStateException("Esta locação já foi finalizada ou não existe.");
             }
 
             locacaoGerenciada.setDataDevolucaoReal(dataDevolucaoReal);
             locacaoGerenciada.setValorTotal(valorFinal);
-            locacaoGerenciada.setStatus("FINALIZADA");
+            locacaoGerenciada.setStatus("Finalizada");
 
             filmeGerenciado.setQuantidadeDisponivel(filmeGerenciado.getQuantidadeDisponivel() + 1);
 

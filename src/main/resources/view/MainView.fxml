@@ -10,7 +10,8 @@
 
 <BorderPane prefHeight="640.0" prefWidth="980.0"
             xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1">
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ifrs.ibiruba.controller.MainController">
 
     <top>
         <HBox alignment="CENTER_LEFT" style="-fx-background-color: #1e293b;">
@@ -23,15 +24,15 @@
     </top>
 
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
-            <Tab text="Clientes">
-                <fx:include source="ClientesView.fxml"/>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <Tab fx:id="tabClientes" text="Clientes">
+                <fx:include fx:id="clientesView" source="ClientesView.fxml"/>
             </Tab>
-            <Tab text="Catálogo de Filmes">
-                <fx:include source="FilmesView.fxml"/>
+            <Tab fx:id="tabFilmes" text="Catálogo de Filmes">
+                <fx:include fx:id="filmesView" source="FilmesView.fxml"/>
             </Tab>
-            <Tab text="Locações e Devoluções">
-                <fx:include source="LocacoesView.fxml"/>
+            <Tab fx:id="tabLocacoes" text="Locações e Devoluções">
+                <fx:include fx:id="locacoesView" source="LocacoesView.fxml"/>
             </Tab>
         </TabPane>
     </center>

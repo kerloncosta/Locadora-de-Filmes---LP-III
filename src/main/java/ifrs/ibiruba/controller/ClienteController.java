@@ -72,6 +72,10 @@ public class ClienteController {
         carregarTabela();
     }
 
+    public void atualizarDados() {
+        carregarTabela();
+    }
+
     @FXML
     private void onSalvar() {
         try {

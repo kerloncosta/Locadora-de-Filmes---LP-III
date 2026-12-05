@@ -17,9 +17,9 @@
     <GridPane hgap="12.0" vgap="10.0">
         <columnConstraints>
             <ColumnConstraints prefWidth="135.0"/>
-            <ColumnConstraints hgrow="ALWAYS" prefWidth="260.0"/>
+            <ColumnConstraints hgrow="ALWAYS" prefWidth="250.0"/>
             <ColumnConstraints prefWidth="145.0"/>
-            <ColumnConstraints hgrow="ALWAYS" prefWidth="240.0"/>
+            <ColumnConstraints hgrow="ALWAYS" prefWidth="270.0"/>
         </columnConstraints>
 
         <Label text="Cliente *:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
@@ -27,8 +27,12 @@
                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
         <Label text="Filme Disponível *:" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
-        <ComboBox fx:id="cbFilme" maxWidth="Infinity" promptText="Selecione um filme em estoque"
-                  GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <HBox spacing="8.0" GridPane.columnIndex="3" GridPane.rowIndex="0">
+            <ComboBox fx:id="cbFilme" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                      promptText="Selecione um filme em estoque"/>
+            <Button fx:id="btnAdicionarFilme" text="+ Adicionar" onAction="#onAdicionarFilme"
+                    style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
 
         <Label text="Data de Retirada *:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <DatePicker fx:id="dpRetirada" maxWidth="Infinity"
@@ -39,10 +43,19 @@
                     GridPane.columnIndex="3" GridPane.rowIndex="1"/>
     </GridPane>
 
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+            <Label text="Filmes selecionados para esta locação:" style="-fx-font-weight: bold;"/>
+            <ListView fx:id="lvFilmesSelecionados" prefHeight="85.0"/>
+        </VBox>
+        <Button fx:id="btnRemoverFilme" text="Remover Filme" onAction="#onRemoverFilme"
+                style="-fx-background-color: #64748b; -fx-text-fill: white;"/>
+    </HBox>
+
     <HBox alignment="CENTER_LEFT" spacing="14.0">
         <Button fx:id="btnRegistrarLocacao" text="Registrar Locação" onAction="#onRegistrarLocacao"
                 style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
-        <Label fx:id="lblValorPrevisto" text="Valor Previsto: R$ 0,00"
+        <Label fx:id="lblValorPrevisto" text="Valor Previsto Total: R$ 0,00"
                style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0f172a;"/>
     </HBox>
 
