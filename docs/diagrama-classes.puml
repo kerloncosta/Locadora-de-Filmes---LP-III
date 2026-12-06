@@ -1,0 +1,224 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle folder
+
+package "ifrs.ibiruba" {
+
+    class Main {
+        + void start(Stage)
+        + void stop()
+        + {static} void main(String[])
+    }
+
+    package "persistencia" {
+        class JPAUtil {
+            - {static} EntityManagerFactory EMF
+            + {static} EntityManager getEntityManager()
+            + {static} void fechar()
+        }
+    }
+
+    package "model" {
+        class Cliente {
+            - Long id
+            - String nome
+            - String cpf
+            - String telefone
+            - String email
+            - List<Locacao> locacoes
+            + Long getId()
+            + void setId(Long)
+            + String getNome()
+            + void setNome(String)
+            + String getCpf()
+            + void setCpf(String)
+            + String getTelefone()
+            + void setTelefone(String)
+            + String getEmail()
+            + void setEmail(String)
+            + List<Locacao> getLocacoes()
+            + String toString()
+        }
+
+        class Filme {
+            - Long id
+            - String titulo
+            - String genero
+            - String diretor
+            - Integer anoLancamento
+            - Double valorDiaria
+            - Integer quantidadeDisponivel
+            - List<Locacao> locacoes
+            + Long getId()
+            + void setId(Long)
+            + String getTitulo()
+            + void setTitulo(String)
+            + String getGenero()
+            + void setGenero(String)
+            + String getDiretor()
+            + void setDiretor(String)
+            + Integer getAnoLancamento()
+            + void setAnoLancamento(Integer)
+            + Double getValorDiaria()
+            + void setValorDiaria(Double)
+            + Integer getQuantidadeDisponivel()
+            + void setQuantidadeDisponivel(Integer)
+            + List<Locacao> getLocacoes()
+            + String toString()
+        }
+
+        class Locacao {
+            - Long id
+            - Cliente cliente
+            - Filme filme
+            - LocalDate dataRetirada
+            - LocalDate dataDevolucaoPrevista
+            - LocalDate dataDevolucaoReal
+            - Double valorTotal
+            - String status
+            + Long getId()
+            + void setId(Long)
+            + Cliente getCliente()
+            + void setCliente(Cliente)
+            + Filme getFilme()
+            + void setFilme(Filme)
+            + LocalDate getDataRetirada()
+            + void setDataRetirada(LocalDate)
+            + LocalDate getDataDevolucaoPrevista()
+            + void setDataDevolucaoPrevista(LocalDate)
+            + LocalDate getDataDevolucaoReal()
+            + void setDataDevolucaoReal(LocalDate)
+            + Double getValorTotal()
+            + void setValorTotal(Double)
+            + String getStatus()
+            + void setStatus(String)
+        }
+    }
+
+    package "repository" {
+        class ClienteRepository {
+            + void salvar(Cliente)
+            + void excluir(Long)
+            + List<Cliente> listarTodos()
+        }
+
+        class FilmeRepository {
+            + void salvar(Filme)
+            + void excluir(Long)
+            + List<Filme> listarTodos()
+        }
+
+        class LocacaoRepository {
+            + void registrarLocacao(Locacao)
+            + void registrarLocacoes(List<Locacao>)
+            + void registrarDevolucao(Locacao, LocalDate, double)
+            + List<Locacao> listarTodas()
+            + boolean existeLocacaoCliente(Long)
+            + boolean existeLocacaoFilme(Long)
+        }
+    }
+
+    package "service" {
+        class ClienteService {
+            - ClienteRepository repository
+            - LocacaoRepository locacaoRepository
+            + void salvar(Cliente)
+            + void excluir(Long)
+            + List<Cliente> listarTodos()
+            + List<Cliente> buscarPorFiltro(String)
+            - boolean isCpfValido(String)
+        }
+
+        class FilmeService {
+            - FilmeRepository repository
+            - LocacaoRepository locacaoRepository
+            + void salvar(Filme)
+            + void excluir(Long)
+            + List<Filme> listarTodos()
+            + List<Filme> listarDisponiveis()
+            + List<Filme> buscarPorFiltro(String)
+        }
+
+        class LocacaoService {
+            - LocacaoRepository repository
+            + double calcularValorPrevisto(Filme, LocalDate, LocalDate)
+            + double calcularValorPrevistoLista(List<Filme>, LocalDate, LocalDate)
+            + double calcularValorFinalComMulta(Locacao, LocalDate)
+            + void registrarLocacao(Cliente, Filme, LocalDate, LocalDate)
+            + void registrarLocacoes(Cliente, List<Filme>, LocalDate, LocalDate)
+            + void registrarDevolucao(Locacao, LocalDate)
+            + List<Locacao> listarTodas()
+            + List<Locacao> filtrarPorStatus(String)
+        }
+    }
+
+    package "controller" {
+        class MainController {
+            - ClienteController clientesViewController
+            - FilmeController filmesViewController
+            - LocacaoController locacoesViewController
+            + void initialize()
+        }
+
+        class ClienteController {
+            - ClienteService clienteService
+            - ObservableList<Cliente> listaClientes
+            - Cliente clienteSelecionado
+            + void initialize()
+            + void atualizarDados()
+            - void onSalvar()
+            - void onNovo()
+            - void onExcluir()
+        }
+
+        class FilmeController {
+            - FilmeService filmeService
+            - ObservableList<Filme> listaFilmes
+            - Filme filmeSelecionado
+            + void initialize()
+            + void atualizarDados()
+            - void onSalvar()
+            - void onNovo()
+            - void onExcluir()
+        }
+
+        class LocacaoController {
+            - ClienteService clienteService
+            - FilmeService filmeService
+            - LocacaoService locacaoService
+            - ObservableList<Locacao> listaLocacoes
+            - ObservableList<Filme> filmesSelecionados
+            + void initialize()
+            + void atualizarDados()
+            - void onAdicionarFilme()
+            - void onRemoverFilme()
+            - void onRegistrarLocacao()
+            - void onRegistrarDevolucao()
+        }
+    }
+}
+
+Cliente "1" -- "0..*" Locacao : realiza >
+Filme "1" -- "0..*" Locacao : possui >
+
+MainController --> ClienteController
+MainController --> FilmeController
+MainController --> LocacaoController
+
+ClienteController --> ClienteService
+FilmeController --> FilmeService
+LocacaoController --> LocacaoService
+LocacaoController --> ClienteService
+LocacaoController --> FilmeService
+
+ClienteService --> ClienteRepository
+ClienteService --> LocacaoRepository
+FilmeService --> FilmeRepository
+FilmeService --> LocacaoRepository
+LocacaoService --> LocacaoRepository
+
+ClienteRepository ..> JPAUtil
+FilmeRepository ..> JPAUtil
+LocacaoRepository ..> JPAUtil
+@enduml
