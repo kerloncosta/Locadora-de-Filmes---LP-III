@@ -1,18 +1,15 @@
-/* Fundo geral e tipografia */
 .root {
     -fx-font-family: "Segoe UI", "Inter", system-ui, sans-serif;
     -fx-font-size: 13px;
     -fx-background-color: #f8fafc;
 }
 
-/* Barra superior */
 .header-bar {
     -fx-background-color: #1e293b;
     -fx-border-color: #0f172a;
     -fx-border-width: 0 0 1 0;
 }
 
-/* Abas (TabPane) */
 .tab-pane .tab-header-area .tab-header-background {
     -fx-background-color: #ffffff;
     -fx-border-color: #e2e8f0;
@@ -48,7 +45,6 @@
     -fx-border-color: transparent;
 }
 
-/* Campos de texto, ComboBox, DatePicker e ListView */
 .text-field, .combo-box, .date-picker > .text-field, .list-view {
     -fx-background-color: #ffffff;
     -fx-border-color: #cbd5e1;
@@ -74,7 +70,6 @@
     -fx-cursor: hand;
 }
 
-/* Botões */
 .button {
     -fx-background-radius: 6;
     -fx-border-radius: 6;
@@ -90,7 +85,6 @@
     -fx-opacity: 0.8;
 }
 
-/* Classes utilitárias de cor para botões */
 .btn-primary {
     -fx-background-color: #2563eb;
     -fx-text-fill: #ffffff;
@@ -109,7 +103,6 @@
     -fx-font-weight: bold;
 }
 
-/* Tabelas (TableView) */
 .table-view {
     -fx-background-color: #ffffff;
     -fx-border-color: #cbd5e1;
@@ -153,7 +146,6 @@
     -fx-fill: #0f172a;
 }
 
-/* Separador */
 .separator .line {
     -fx-border-color: #e2e8f0;
     -fx-border-width: 1 0 0 0;

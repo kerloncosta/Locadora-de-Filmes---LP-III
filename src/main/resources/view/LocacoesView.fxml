@@ -30,7 +30,7 @@
         <HBox spacing="8.0" GridPane.columnIndex="3" GridPane.rowIndex="0">
             <ComboBox fx:id="cbFilme" maxWidth="Infinity" HBox.hgrow="ALWAYS"
                       promptText="Selecione um filme em estoque"/>
-            <Button fx:id="btnAdicionarFilme" text="+ Adicionar" onAction="#onAdicionarFilme"
+            <Button fx:id="btnAdicionarFilme" text="+ Adicionar" minWidth="110.0" onAction="#onAdicionarFilme"
                     style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold;"/>
         </HBox>
 
@@ -46,9 +46,9 @@
     <HBox spacing="10.0" alignment="CENTER_LEFT">
         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
             <Label text="Filmes selecionados para esta locação:" style="-fx-font-weight: bold;"/>
-            <ListView fx:id="lvFilmesSelecionados" prefHeight="85.0"/>
+            <ListView fx:id="lvFilmesSelecionados" prefHeight="80.0" minHeight="75.0"/>
         </VBox>
-        <Button fx:id="btnRemoverFilme" text="Remover Filme" onAction="#onRemoverFilme"
+        <Button fx:id="btnRemoverFilme" text="Remover Filme" minWidth="120.0" onAction="#onRemoverFilme"
                 style="-fx-background-color: #64748b; -fx-text-fill: white;"/>
     </HBox>
 
