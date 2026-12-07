@@ -62,7 +62,7 @@ Fornecer um sistema desktop organizado, intuitivo e confiável que centralize o 
 ## 6. Estrutura Geral do Projeto
 
 ```text
-locadora-filmes/
+Locadora-de-Filmes---LP-III/
 ├── docs/
 │   ├── diagrama-classes.png
 │   └── imagens/
@@ -118,13 +118,13 @@ locadora-filmes/
 
 ### 1. Clonar o repositório
 ```bash
-git clone [https://github.com/kerloncosta/SEU-REPOSITORIO.git](https://github.com/kerloncosta/SEU-REPOSITORIO.git)
-cd SEU-REPOSITORIO
+git clone https://github.com/kerloncosta/Locadora-de-Filmes---LP-III.git
 ```
 
 ### 2. Executar via Terminal (Maven)
-Na raiz do projeto, execute:
+Entre na pasta clonada e execute o projeto:
 ```bash
+cd Locadora-de-Filmes---LP-III
 mvn clean javafx:run
 ```
 
@@ -161,6 +161,9 @@ mvn clean javafx:run
 
 ## 10. Prints das Principais Telas
 
+> **Nota:** Todos os dados pessoais exibidos nas capturas de tela abaixo (nomes, CPFs, números de telefone e e-mails) são inteiramente fictícios, gerados exclusivamente para fins de teste e demonstração das funcionalidades do sistema.
+> 
+
 ### Cadastro e Consulta de Clientes
 ![Tela de Clientes](docs/imagens/tela-clientes.png)
 
@@ -174,4 +177,4 @@ mvn clean javafx:run
 
 ## 11. Vídeo de Apresentação
 
-> **Link do vídeo (YouTube - Não Listado):** *[Adicionar link após a gravação]*
+> **Link do vídeo:** *[Inserir link aqui]*
