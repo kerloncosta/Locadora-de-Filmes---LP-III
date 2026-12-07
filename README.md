@@ -113,9 +113,18 @@ Locadora-de-Filmes---LP-III/
 ## 7. Instruções para Configurar e Executar
 
 ### Pré-requisitos
-- **JDK 17** ou superior instalado e configurado na variável `JAVA_HOME`.
-- **Apache Maven** instalado (ou utilização do suporte Maven integrado da IDE).
+- **JDK 17** ou superior instalado e configurado na variável de ambiente `JAVA_HOME`.
+- **Apache Maven 3.x** instalado e adicionado ao `PATH` do sistema *(obrigatório apenas para execução via terminal/CMD; IDEs como NetBeans e IntelliJ já possuem Maven integrado)*.
+- **Conexão com a internet** na primeira execução para o download automático das dependências do `pom.xml` (JavaFX, Hibernate e driver SQLite).
 
+> **Nota:** Não é necessário baixar o JavaFX SDK manualmente, configurar argumentos de VM (`--module-path`) ou executar scripts SQL previamente — todas as bibliotecas e a criação automática do banco `locadora.db` são gerenciadas pelo Maven e pelo Hibernate.
+
+### Verificar ambiente no Terminal / CMD (Opcional)
+Antes de iniciar, você pode confirmar se o Java e o Maven estão acessíveis no terminal:
+```bash
+java -version
+mvn -v
+```
 ### 1. Clonar o repositório
 ```bash
 git clone https://github.com/kerloncosta/Locadora-de-Filmes---LP-III.git
@@ -140,6 +149,10 @@ mvn clean javafx:run
 1. Abra o **IntelliJ IDEA**, clique em **Open** e selecione o arquivo `pom.xml` (abrindo como projeto Maven).
 2. Aguarde o download automático das dependências.
 3. Execute a classe `ifrs.ibiruba.Main` (`Shift + F10`) ou utilize a meta `javafx:run` na aba lateral **Maven**.
+
+### Solução de Problemas Comuns
+- **`'mvn' não é reconhecido como um comando interno ou externo`:** O Apache Maven não está no `PATH` do Windows. Instale o Maven e adicione a pasta `bin` ao `PATH`, ou execute o projeto diretamente pelo **NetBeans** ou **IntelliJ IDEA**.
+- **Erro de versão do Java (`UnsupportedClassVersionError`):** Verifique se a variável `JAVA_HOME` aponta para um **JDK 17** ou superior.
 
 ---
 
