@@ -1,6 +1,6 @@
 # Sistema de Locadora de Filmes
 
-Aplicação desktop desenvolvida em Java com JavaFX e JPA/Hibernate para o gerenciamento completo de clientes, catálogo de filmes, estoque, locações múltiplas e devoluções com cálculo automático de multas.
+Aplicação desktop desenvolvida em Java com JavaFX e JPA/Hibernate para o gerenciamento completo de clientes, catálogo de filmes, estoque, locações múltiplas e devoluções com recálculo proporcional de diárias e multas.
 
 ---
 
@@ -38,11 +38,14 @@ Fornecer um sistema desktop organizado, intuitivo e confiável que centralize o 
   - Persistência em lote dentro de uma única transação JPA com baixa automática no estoque.
 - **Devoluções e Cálculo de Multas:**
   - Listagem de locações com filtro por status (`Todos`, `Aberta`, `Finalizada`).
-  - Cálculo automático de multa por atraso (acréscimo de 50% sobre o valor da diária por dia excedente) com resumo detalhado antes da confirmação.
+  - Recálculo proporcional do valor pelas diárias efetivas em caso de devolução antecipada (respeitando a cobrança mínima de 1 diária).
+  - Cálculo automático de multa por atraso (acréscimo de 50% sobre o valor da diária por dia excedente) com resumo detalhado de descontos ou acréscimos antes da confirmação.
   - Reposição automática da cópia no estoque ao finalizar a devolução.
-- **Integridade Referencial e Sincronização:**
+- **Integridade Referencial, Sincronização e Interface:**
   - Bloqueio de exclusão de clientes ou filmes que possuam locações registradas no histórico.
   - Sincronização automática das tabelas e seletores ao alternar entre as abas da aplicação.
+  - Ordenação padrão crescente por `ID` em todas as listagens (`Clientes`, `Filmes` e `Locações`).
+  - Ícone personalizado na janela principal e diálogos estilizados por categoria (sucesso, aviso, erro e confirmação).
 
 ---
 
@@ -93,6 +96,8 @@ Locadora-de-Filmes---LP-III/
 │       │           │   ├── ClienteService.java
 │       │           │   ├── FilmeService.java
 │       │           │   └── LocacaoService.java
+│       │           ├── util/
+│       │           │   └── AlertaUtil.java
 │       │           └── Main.java
 │       └── resources/
 │           ├── META-INF/
@@ -102,6 +107,7 @@ Locadora-de-Filmes---LP-III/
 │               ├── FilmesView.fxml
 │               ├── LocacoesView.fxml
 │               ├── MainView.fxml
+│               ├── icone.png
 │               └── style.css
 ├── .gitignore
 ├── pom.xml
@@ -125,6 +131,7 @@ Antes de iniciar, você pode confirmar se o Java e o Maven estão acessíveis no
 java -version
 mvn -v
 ```
+
 ### 1. Clonar o repositório
 ```bash
 git clone https://github.com/kerloncosta/Locadora-de-Filmes---LP-III.git
@@ -175,7 +182,6 @@ mvn clean javafx:run
 ## 10. Prints das Principais Telas
 
 > **Nota:** Todos os dados pessoais exibidos nas capturas de tela abaixo (nomes, CPFs, números de telefone e e-mails) são inteiramente fictícios, gerados exclusivamente para fins de teste e demonstração das funcionalidades do sistema.
-> 
 
 ### Cadastro e Consulta de Clientes
 ![Tela de Clientes](docs/imagens/tela-clientes.png)
