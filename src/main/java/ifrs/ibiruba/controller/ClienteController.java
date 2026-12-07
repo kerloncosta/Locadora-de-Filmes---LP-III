@@ -2,14 +2,14 @@ package ifrs.ibiruba.controller;
 
 import ifrs.ibiruba.model.Cliente;
 import ifrs.ibiruba.service.ClienteService;
+import ifrs.ibiruba.util.AlertaUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-
-import java.util.Optional;
+import javafx.stage.Window;
 
 public class ClienteController {
 
@@ -64,6 +64,9 @@ public class ClienteController {
             }
         });
 
+        colId.setSortType(TableColumn.SortType.ASCENDING);
+        tabelaClientes.getSortOrder().add(colId);
+
         txtBusca.textProperty().addListener((obs, antigo, novoTexto) -> {
             listaClientes.setAll(clienteService.buscarPorFiltro(novoTexto));
             atualizarContador();
@@ -79,8 +82,9 @@ public class ClienteController {
     @FXML
     private void onSalvar() {
         try {
+            boolean edicao = clienteSelecionado != null;
             Cliente cliente = new Cliente();
-            if (clienteSelecionado != null) {
+            if (edicao) {
                 cliente.setId(clienteSelecionado.getId());
             }
             cliente.setNome(txtNome.getText());
@@ -91,10 +95,16 @@ public class ClienteController {
             clienteService.salvar(cliente);
             limparFormulario();
             carregarTabela();
+
+            AlertaUtil.sucesso(
+                    getJanela(),
+                    edicao ? "Cliente atualizado" : "Cliente cadastrado",
+                    "Os dados do cliente foram salvos com sucesso."
+            );
         } catch (IllegalArgumentException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validação", e.getMessage());
+            AlertaUtil.aviso(getJanela(), "Dados inválidos", e.getMessage());
         } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro ao salvar", e.getMessage());
+            AlertaUtil.erro(getJanela(), "Não foi possível salvar o cliente", e.getMessage());
         }
     }
 
@@ -108,19 +118,20 @@ public class ClienteController {
         Cliente selecionado = tabelaClientes.getSelectionModel().getSelectedItem();
         if (selecionado == null) return;
 
-        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacao.setTitle("Confirmar Exclusão");
-        confirmacao.setHeaderText("Excluir cliente " + selecionado.getNome() + "?");
-        confirmacao.setContentText("Esta ação não poderá ser desfeita.");
+        boolean confirmado = AlertaUtil.confirmar(
+                getJanela(),
+                "Excluir cliente " + selecionado.getNome() + "?",
+                "Esta ação não poderá ser desfeita."
+        );
 
-        Optional<ButtonType> resultado = confirmacao.showAndWait();
-        if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+        if (confirmado) {
             try {
                 clienteService.excluir(selecionado.getId());
                 limparFormulario();
                 carregarTabela();
+                AlertaUtil.sucesso(getJanela(), "Cliente excluído", "O cadastro do cliente foi removido.");
             } catch (Exception e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Erro ao excluir", e.getMessage());
+                AlertaUtil.erro(getJanela(), "Exclusão não permitida", e.getMessage());
             }
         }
     }
@@ -128,6 +139,7 @@ public class ClienteController {
     private void carregarTabela() {
         listaClientes.setAll(clienteService.buscarPorFiltro(txtBusca.getText()));
         atualizarContador();
+        tabelaClientes.sort();
     }
 
     private void limparFormulario() {
@@ -143,12 +155,8 @@ public class ClienteController {
         lblTotal.setText("Total de clientes: " + listaClientes.size());
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alert = new Alert(tipo);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
+    private Window getJanela() {
+        return tabelaClientes.getScene() != null ? tabelaClientes.getScene().getWindow() : null;
     }
 
     private void MaskCpf(TextField campo) {

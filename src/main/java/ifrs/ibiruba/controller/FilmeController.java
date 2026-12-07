@@ -2,14 +2,14 @@ package ifrs.ibiruba.controller;
 
 import ifrs.ibiruba.model.Filme;
 import ifrs.ibiruba.service.FilmeService;
+import ifrs.ibiruba.util.AlertaUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-
-import java.util.Optional;
+import javafx.stage.Window;
 
 public class FilmeController {
 
@@ -77,6 +77,9 @@ public class FilmeController {
             }
         });
 
+        colId.setSortType(TableColumn.SortType.ASCENDING);
+        tabelaFilmes.getSortOrder().add(colId);
+
         txtBusca.textProperty().addListener((obs, antigo, novoTexto) -> {
             listaFilmes.setAll(filmeService.buscarPorFiltro(novoTexto));
             atualizarContador();
@@ -92,8 +95,9 @@ public class FilmeController {
     @FXML
     private void onSalvar() {
         try {
+            boolean edicao = filmeSelecionado != null;
             Filme filme = new Filme();
-            if (filmeSelecionado != null) {
+            if (edicao) {
                 filme.setId(filmeSelecionado.getId());
             }
 
@@ -113,10 +117,16 @@ public class FilmeController {
             filmeService.salvar(filme);
             limparFormulario();
             carregarTabela();
+
+            AlertaUtil.sucesso(
+                    getJanela(),
+                    edicao ? "Filme atualizado" : "Filme cadastrado",
+                    "Os dados do filme foram salvos com sucesso."
+            );
         } catch (IllegalArgumentException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validação", e.getMessage());
+            AlertaUtil.aviso(getJanela(), "Dados inválidos", e.getMessage());
         } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro ao salvar", e.getMessage());
+            AlertaUtil.erro(getJanela(), "Não foi possível salvar o filme", e.getMessage());
         }
     }
 
@@ -130,19 +140,20 @@ public class FilmeController {
         Filme selecionado = tabelaFilmes.getSelectionModel().getSelectedItem();
         if (selecionado == null) return;
 
-        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmacao.setTitle("Confirmar Exclusão");
-        confirmacao.setHeaderText("Excluir o filme \"" + selecionado.getTitulo() + "\"?");
-        confirmacao.setContentText("Esta ação não poderá ser desfeita.");
+        boolean confirmado = AlertaUtil.confirmar(
+                getJanela(),
+                "Excluir o filme \"" + selecionado.getTitulo() + "\"?",
+                "Esta ação não poderá ser desfeita."
+        );
 
-        Optional<ButtonType> resultado = confirmacao.showAndWait();
-        if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+        if (confirmado) {
             try {
                 filmeService.excluir(selecionado.getId());
                 limparFormulario();
                 carregarTabela();
+                AlertaUtil.sucesso(getJanela(), "Filme excluído", "O filme foi removido do catálogo.");
             } catch (Exception e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Erro ao excluir", e.getMessage());
+                AlertaUtil.erro(getJanela(), "Exclusão não permitida", e.getMessage());
             }
         }
     }
@@ -150,6 +161,7 @@ public class FilmeController {
     private void carregarTabela() {
         listaFilmes.setAll(filmeService.buscarPorFiltro(txtBusca.getText()));
         atualizarContador();
+        tabelaFilmes.sort();
     }
 
     private void limparFormulario() {
@@ -165,6 +177,10 @@ public class FilmeController {
 
     private void atualizarContador() {
         lblTotal.setText("Total de filmes: " + listaFilmes.size());
+    }
+
+    private Window getJanela() {
+        return tabelaFilmes.getScene() != null ? tabelaFilmes.getScene().getWindow() : null;
     }
 
     private void aplicarFiltroInteiro(TextField campo, int maxDigitos) {
@@ -185,13 +201,5 @@ public class FilmeController {
             }
             return null;
         }));
-    }
-
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alert = new Alert(tipo);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
     }
 }

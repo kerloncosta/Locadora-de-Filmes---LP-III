@@ -6,16 +6,17 @@ import ifrs.ibiruba.model.Locacao;
 import ifrs.ibiruba.service.ClienteService;
 import ifrs.ibiruba.service.FilmeService;
 import ifrs.ibiruba.service.LocacaoService;
+import ifrs.ibiruba.util.AlertaUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Window;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Optional;
 
 public class LocacaoController {
 
@@ -81,6 +82,9 @@ public class LocacaoController {
         dpRetirada.valueProperty().addListener((obs, a, b) -> recalcularValorPrevisto());
         dpDevolucaoPrevista.valueProperty().addListener((obs, a, b) -> recalcularValorPrevisto());
 
+        colId.setSortType(TableColumn.SortType.ASCENDING);
+        tabelaLocacoes.getSortOrder().add(colId);
+
         atualizarDados();
     }
 
@@ -129,7 +133,7 @@ public class LocacaoController {
     private void onAdicionarFilme() {
         Filme selecionado = cbFilme.getValue();
         if (selecionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Aviso", "Selecione um filme para adicionar.");
+            AlertaUtil.aviso(getJanela(), "Seleção necessária", "Selecione um filme para adicionar.");
             return;
         }
 
@@ -138,7 +142,7 @@ public class LocacaoController {
                 .count();
 
         if (jaAdicionados >= selecionado.getQuantidadeDisponivel()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Estoque insuficiente",
+            AlertaUtil.aviso(getJanela(), "Estoque insuficiente",
                     "Todas as cópias disponíveis de \"" + selecionado.getTitulo() + "\" já foram adicionadas.");
             return;
         }
@@ -174,11 +178,11 @@ public class LocacaoController {
             dpDevolucaoPrevista.setValue(LocalDate.now().plusDays(3));
 
             atualizarDados();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Sucesso", "Locação(ões) registrada(s) e estoque atualizado.");
+            AlertaUtil.sucesso(getJanela(), "Locação registrada", "Locação(ões) registrada(s) e estoque atualizado.");
         } catch (IllegalArgumentException | IllegalStateException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validação", e.getMessage());
+            AlertaUtil.aviso(getJanela(), "Dados inválidos", e.getMessage());
         } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            AlertaUtil.erro(getJanela(), "Erro ao registrar locação", e.getMessage());
         }
     }
 
@@ -190,33 +194,40 @@ public class LocacaoController {
         try {
             LocalDate dataReal = dpDevolucaoReal.getValue();
             double valorFinal = locacaoService.calcularValorFinalComMulta(selecionada, dataReal);
-            double multa = valorFinal - selecionada.getValorTotal();
+            double diferenca = valorFinal - selecionada.getValorTotal();
+
+            String linhaAjuste = diferenca < -0.009
+                    ? String.format("Desconto (Entrega Antecipada): -R$ %.2f", Math.abs(diferenca))
+                    : String.format("Multa por Atraso: R$ %.2f", Math.max(0.0, diferenca));
 
             String resumo = String.format(
-                    "Cliente: %s\nFilme: %s\nValor Original: R$ %.2f\nMulta por Atraso: R$ %.2f\nTotal a Cobrar: R$ %.2f",
+                    "Cliente: %s\nFilme: %s\nValor Previsto: R$ %.2f\n%s\nTotal a Cobrar: R$ %.2f",
                     selecionada.getCliente().getNome(),
                     selecionada.getFilme().getTitulo(),
                     selecionada.getValorTotal(),
-                    Math.max(0.0, multa),
+                    linhaAjuste,
                     valorFinal
             );
 
-            Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
-            confirmacao.setTitle("Confirmar Devolução");
-            confirmacao.setHeaderText("Finalizar locação #" + selecionada.getId() + "?");
-            confirmacao.setContentText(resumo);
+            boolean confirmado = AlertaUtil.confirmar(
+                    getJanela(),
+                    "Finalizar locação #" + selecionada.getId() + "?",
+                    resumo
+            );
 
-            Optional<ButtonType> resultado = confirmacao.showAndWait();
-            if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+            if (confirmado) {
                 locacaoService.registrarDevolucao(selecionada, dataReal);
                 atualizarDados();
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Devolução Concluída",
-                        "Devolução registrada e cópia devolvida ao estoque.");
+                AlertaUtil.sucesso(
+                        getJanela(),
+                        "Devolução concluída",
+                        "Devolução registrada e cópia devolvida ao estoque."
+                );
             }
         } catch (IllegalArgumentException | IllegalStateException e) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Validação", e.getMessage());
+            AlertaUtil.aviso(getJanela(), "Dados inválidos", e.getMessage());
         } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Erro", e.getMessage());
+            AlertaUtil.erro(getJanela(), "Erro ao registrar devolução", e.getMessage());
         }
     }
 
@@ -238,17 +249,14 @@ public class LocacaoController {
     private void carregarTabela() {
         listaLocacoes.setAll(locacaoService.filtrarPorStatus(cbFiltroStatus.getValue()));
         lblTotal.setText("Total de locações: " + listaLocacoes.size());
+        tabelaLocacoes.sort();
     }
 
     private String formatarData(LocalDate data) {
         return (data != null) ? data.format(formatoData) : "-";
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensagem) {
-        Alert alert = new Alert(tipo);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensagem);
-        alert.showAndWait();
+    private Window getJanela() {
+        return tabelaLocacoes.getScene() != null ? tabelaLocacoes.getScene().getWindow() : null;
     }
 }

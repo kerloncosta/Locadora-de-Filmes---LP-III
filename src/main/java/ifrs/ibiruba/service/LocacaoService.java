@@ -32,11 +32,9 @@ public class LocacaoService {
         if (filmes == null || filmes.isEmpty() || dataRetirada == null || dataDevolucaoPrevista == null) {
             return 0.0;
         }
-        double total = 0.0;
-        for (Filme filme : filmes) {
-            total += calcularValorPrevisto(filme, dataRetirada, dataDevolucaoPrevista);
-        }
-        return total;
+        return filmes.stream()
+                .mapToDouble(filme -> calcularValorPrevisto(filme, dataRetirada, dataDevolucaoPrevista))
+                .sum();
     }
 
     public double calcularValorFinalComMulta(Locacao locacao, LocalDate dataDevolucaoReal) {
@@ -45,6 +43,15 @@ public class LocacaoService {
         }
         if (dataDevolucaoReal.isBefore(locacao.getDataRetirada())) {
             throw new IllegalArgumentException("A data efetiva da devolução não pode ser anterior à retirada.");
+        }
+
+        if (dataDevolucaoReal.isBefore(locacao.getDataDevolucaoPrevista())) {
+            long diasPrevistos = Math.max(1, ChronoUnit.DAYS.between(
+                    locacao.getDataRetirada(), locacao.getDataDevolucaoPrevista()));
+            double diariaContratada = locacao.getValorTotal() / diasPrevistos;
+            long diasEfetivos = Math.max(1, ChronoUnit.DAYS.between(
+                    locacao.getDataRetirada(), dataDevolucaoReal));
+            return diasEfetivos * diariaContratada;
         }
 
         double valorFinal = locacao.getValorTotal();
@@ -58,22 +65,10 @@ public class LocacaoService {
     }
 
     public void registrarLocacao(Cliente cliente, Filme filme, LocalDate dataRetirada, LocalDate dataDevolucaoPrevista) {
-        if (cliente == null) {
-            throw new IllegalArgumentException("Selecione um cliente para a locação.");
-        }
         if (filme == null) {
             throw new IllegalArgumentException("Selecione um filme para a locação.");
         }
-        if (filme.getQuantidadeDisponivel() == null || filme.getQuantidadeDisponivel() <= 0) {
-            throw new IllegalStateException("O filme selecionado não possui cópias disponíveis.");
-        }
-        if (dataRetirada == null || dataDevolucaoPrevista == null) {
-            throw new IllegalArgumentException("Informe as datas de retirada e devolução prevista.");
-        }
-
-        double valorTotal = calcularValorPrevisto(filme, dataRetirada, dataDevolucaoPrevista);
-        Locacao novaLocacao = new Locacao(cliente, filme, dataRetirada, dataDevolucaoPrevista, valorTotal);
-        repository.registrarLocacao(novaLocacao);
+        registrarLocacoes(cliente, List.of(filme), dataRetirada, dataDevolucaoPrevista);
     }
 
     public void registrarLocacoes(Cliente cliente, List<Filme> filmes, LocalDate dataRetirada, LocalDate dataDevolucaoPrevista) {

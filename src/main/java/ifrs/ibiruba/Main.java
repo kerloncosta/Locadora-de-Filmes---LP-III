@@ -1,6 +1,7 @@
 package ifrs.ibiruba;
 
 import ifrs.ibiruba.persistencia.JPAUtil;
+import ifrs.ibiruba.util.AlertaUtil;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -19,6 +20,8 @@ public class Main extends Application {
         stage.setScene(scene);
         stage.setMinWidth(880);
         stage.setMinHeight(560);
+
+        AlertaUtil.aplicarIcone(stage);
         stage.show();
     }
 
