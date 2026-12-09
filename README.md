@@ -196,4 +196,4 @@ mvn clean javafx:run
 
 ## 11. Vídeo de Apresentação
 
-> **Link do vídeo:** https://youtu.be/S2jh6jdHgHs
+> **Link do vídeo:** https://youtu.be/qQsWkgjH84c
